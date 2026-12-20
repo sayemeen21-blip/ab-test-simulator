@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/B Test Simulator</title><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#1a2250,#0b1020);color:#eef1ff;min-height:100vh;padding:24px}
+h1{font:700 30px 'Space Grotesk',sans-serif;margin:0 0 4px;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s{color:#9aa4c7;margin:0 0 18px}.w{max-width:960px;margin:auto}.c{background:#151b33ee;border:1px solid #272e52;border-radius:16px;padding:16px;margin-bottom:14px}
+.r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit;background:#1c2446;border:1px solid #272e52;border-radius:10px;padding:8px 12px}
+button{cursor:pointer;background:linear-gradient(90deg,#7c3aed,#ec4899);border:0;font-weight:600}button:hover{filter:brightness(1.15)}button.g2{background:#1c2446}
+label{color:#9aa4c7;font-size:13px}table{width:100%;border-collapse:collapse}td,th{padding:5px;text-align:left}th{color:#9aa4c7;font-weight:500;font-size:13px}td input{width:100%}
+.k{background:#1c2446;border-radius:999px;padding:6px 12px;font-size:13px}footer{color:#9aa4c7;font-size:12px;text-align:center;margin-top:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.two{grid-template-columns:1fr}}.v{background:#1c2446;border-radius:14px;padding:14px}.mock{background:#0b1020;border-radius:10px;padding:16px;text-align:center;margin:10px 0}.bt{border:0;border-radius:8px;padding:10px 18px;color:#fff;font-weight:600;cursor:default}.ba{background:#475569}.bb{background:linear-gradient(90deg,#7c3aed,#ec4899);animation:pu 1.6s infinite}@keyframes pu{50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.bb{animation:none}}.bar{height:10px;background:#272e52;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#f472b6)}</style></head><body><div class="w"><h1>A/B Test Simulator</h1><p class="s">Simulate visitors on two page variants and check whether the difference is statistically significant.</p>
+<div class="c"><div class="r"><label>Variant A true rate % <input id="ra" type="number" value="10" min="0" max="100" step="0.5" style="width:80px"></label><label>Variant B true rate % <input id="rb" type="number" value="12" min="0" max="100" step="0.5" style="width:80px"></label>
+<label>Visitors <select id="n"><option>200<option selected>2000<option>10000</select></label><button id="go">Run experiment</button></div></div>
+<div class="c"><div class="two"><div class="v" id="va"></div><div class="v" id="vb"></div></div><p id="res" style="margin:14px 0 0"></p></div>
+<footer>Built by Ummay Sayemeen · Probability & Statistics / Frontend · Wrocław University of Science and Technology</footer></div>
+<script>const $=s=>document.querySelector(s);
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),p=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const card=(n,cls,txt,c,h)=>`<b>Variant ${n}</b><div class="mock"><p style="margin:0 0 10px">Faster, safer browsing</p><button class="bt ${cls}" tabindex="-1">${txt}</button></div><div class="bar"><i style="width:${Math.min(100,c/h*100*4)}%"></i></div><p class="s" style="margin:8px 0 0">${h} visitors · ${c} conversions · <b>${(c/h*100).toFixed(2)}%</b></p>`;
+function run(){const h=+$('#n').value/2|0,pa=$('#ra').value/100,pb=$('#rb').value/100;let ca=0,cb=0;for(let i=0;i<h;i++){ca+=Math.random()<pa;cb+=Math.random()<pb}
+const ra=ca/h,rb=cb/h,pp=(ca+cb)/(2*h),se=Math.sqrt(pp*(1-pp)*2/h),z=se?(rb-ra)/se:0,p=2*(1-cdf(Math.abs(z))),up=ra?(rb-ra)/ra*100:0;
+$('#va').innerHTML=card('A','ba','Download',ca,h);$('#vb').innerHTML=card('B','bb','Download now',cb,h);
+$('#res').innerHTML=`Uplift of B vs A: <b>${up.toFixed(1)}%</b> · z = ${z.toFixed(2)} · p-value = <b>${p.toFixed(4)}</b><br>`+(p<.05?`<span style="color:#34d399">✔ Statistically significant at 95%: ${rb>ra?'B':'A'} wins.</span>`:`<span style="color:#facc15">Not significant yet: run with more visitors before deciding.</span>`)}
+$('#go').onclick=run;run();</script></body></html>
